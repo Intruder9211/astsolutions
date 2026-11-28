@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Phone, MessageCircle, ShieldCheck, Clock, UserCheck, ArrowRight } from "lucide-react";
@@ -53,23 +52,12 @@ export default function HeroSection() {
     <section className="relative min-h-[100svh] flex flex-col justify-between pt-28 pb-8 md:pb-12 overflow-hidden bg-[var(--navy)] text-white">
       {/* Parallax Background */}
       <div ref={bgRef} className="absolute inset-0 z-0 will-change-transform">
-        <Image
-          src="/images/gallery/33.webp"
-          alt="AST Solutions luxury fleet"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        {/* Desktop-only lazy-loaded video */}
         <video
           autoPlay
           loop
           muted
           playsInline
-          preload="none"
-          poster="/images/gallery/33.webp"
-          className="hidden lg:block absolute inset-0 w-full h-full object-cover opacity-80"
+          className="absolute inset-0 w-full h-full object-cover"
         >
           <source src="/videos/14726179_2160_3840_30fps.mp4" type="video/mp4" />
         </video>
