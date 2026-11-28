@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -46,8 +46,24 @@ const OVERVIEW = [
 
 export default function Footer() {
   const pathname = usePathname();
+  const [live, setLive] = useState<Record<string, string> | null>(null);
+
+  useEffect(() => {
+    fetch("/api/settings/public")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.settings) setLive(d.settings);
+      })
+      .catch(() => {});
+  }, [pathname]);
+
   if (pathname.startsWith("/admin")) return null;
   const activeSocials = SITE_CONFIG.socials.filter((s) => Boolean(s.href));
+  const primaryPhone = live?.primary_phone || SITE_CONFIG.primaryPhone;
+  const secondaryPhone = live?.secondary_phone || SITE_CONFIG.secondaryPhone;
+  const headEmail = live?.email || SITE_CONFIG.offices.head.email;
+  const headAddress = live?.head_address || SITE_CONFIG.offices.head.address;
+  const branchAddress = live?.branch_address || SITE_CONFIG.offices.branch.address;
 
   return (
     <footer className="relative bg-[var(--bg-alt)] text-[var(--ink)] border-t border-[var(--line)] pt-20 pb-24 lg:pb-12 overflow-hidden">
@@ -153,12 +169,10 @@ export default function Footer() {
                 Branch Office
               </h3>
               <div className="space-y-1.5 text-sm text-[var(--ink-soft)]">
-                {SITE_CONFIG.offices.branch.phones.map((p) => (
-                  <a key={p.href} href={p.href} className="flex items-center gap-2 hover:text-[var(--ink)]">
-                    <Phone size={14} strokeWidth={1.5} className="text-[var(--accent-strong)]" />
-                    <span>{p.label}</span>
-                  </a>
-                ))}
+                <a href={`tel:${secondaryPhone.replace(/[^+\d]/g, "")}`} className="flex items-center gap-2 hover:text-[var(--ink)]">
+                  <Phone size={14} strokeWidth={1.5} className="text-[var(--accent-strong)]" />
+                  <span>{secondaryPhone}</span>
+                </a>
                 {/* Rendered as plain text because "info.astcabdelhi.com" is malformed (no @) */}
                 <div className="flex items-center gap-2">
                   <Mail size={14} strokeWidth={1.5} className="text-[var(--ink-soft)]" />
@@ -166,7 +180,7 @@ export default function Footer() {
                 </div>
                 <div className="flex items-start gap-2">
                   <MapPin size={14} strokeWidth={1.5} className="text-[var(--accent-strong)] shrink-0 mt-1" />
-                  <span>{SITE_CONFIG.offices.branch.address}</span>
+                  <span>{branchAddress}</span>
                 </div>
               </div>
             </div>
@@ -176,22 +190,20 @@ export default function Footer() {
                 Head Office
               </h3>
               <div className="space-y-1.5 text-sm text-[var(--ink-soft)]">
-                {SITE_CONFIG.offices.head.phones.map((p) => (
-                  <a key={p.href} href={p.href} className="flex items-center gap-2 hover:text-[var(--ink)]">
-                    <Phone size={14} strokeWidth={1.5} className="text-[var(--accent-strong)]" />
-                    <span>{p.label}</span>
-                  </a>
-                ))}
+                <a href={`tel:${primaryPhone.replace(/[^+\d]/g, "")}`} className="flex items-center gap-2 hover:text-[var(--ink)]">
+                  <Phone size={14} strokeWidth={1.5} className="text-[var(--accent-strong)]" />
+                  <span>{primaryPhone}</span>
+                </a>
                 <a
-                  href={`mailto:${SITE_CONFIG.offices.head.email}`}
+                  href={`mailto:${headEmail}`}
                   className="flex items-center gap-2 hover:text-[var(--ink)]"
                 >
                   <Mail size={14} strokeWidth={1.5} className="text-[var(--accent-strong)]" />
-                  <span>{SITE_CONFIG.offices.head.email}</span>
+                  <span>{headEmail}</span>
                 </a>
                 <div className="flex items-start gap-2">
                   <MapPin size={14} strokeWidth={1.5} className="text-[var(--accent-strong)] shrink-0 mt-1" />
-                  <span>{SITE_CONFIG.offices.head.address}</span>
+                  <span>{headAddress}</span>
                 </div>
               </div>
             </div>

@@ -13,8 +13,29 @@ const leadSchema = z.object({
   submitted_data: z.record(z.string(), z.unknown()).optional(),
 });
 
+const leadRateLimit = new Map<string, { count: number; resetAt: number }>();
+
+function checkLeadRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = leadRateLimit.get(ip);
+  if (!entry || now > entry.resetAt) {
+    leadRateLimit.set(ip, { count: 1, resetAt: now + 15 * 60 * 1000 });
+    return true;
+  }
+  if (entry.count >= 10) return false;
+  entry.count += 1;
+  return true;
+}
+
 export async function POST(req: NextRequest) {
   try {
+    const ip = req.headers.get("x-forwarded-for") || "local";
+    if (!checkLeadRateLimit(ip)) {
+      return NextResponse.json(
+        { error: "Too many inquiries. Please try again later or call us directly." },
+        { status: 429 }
+      );
+    }
     const body = await req.json();
     const parsed = leadSchema.safeParse(body);
     if (!parsed.success) {

@@ -5,7 +5,13 @@ import bcrypt from "bcryptjs";
 const SESSION_COOKIE = "ast_admin_session";
 
 function getJwtSecret(): Uint8Array {
-  const secret = process.env.JWT_SECRET || "dev-only-insecure-secret-change-in-prod";
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("JWT_SECRET environment variable is required in production");
+    }
+    return new TextEncoder().encode("dev-only-insecure-secret-change-in-prod");
+  }
   return new TextEncoder().encode(secret);
 }
 

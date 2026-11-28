@@ -4,8 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle, Phone } from "lucide-react";
-import { BLOGS, getBlogBySlug } from "@/lib/blogs";
+import { getPublishedBlogs } from "@/lib/cms";
 import { SITE_CONFIG, whatsappLink } from "@/lib/site-config";
+
+export const dynamic = "force-dynamic";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import BlogCard from "@/components/BlogCard";
@@ -20,7 +22,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const blog = getBlogBySlug(slug);
+  const blogs = await getPublishedBlogs();
+  const blog = blogs.find((b) => b.slug === slug);
   if (!blog) {
     return { title: "Article Not Found" };
   }
@@ -43,13 +46,14 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const blog = getBlogBySlug(slug);
+  const blogs = await getPublishedBlogs();
+  const blog = blogs.find((b) => b.slug === slug);
 
   if (!blog) {
     notFound();
   }
 
-  const related = BLOGS.filter((b) => b.slug !== blog.slug);
+  const related = blogs.filter((b) => b.slug !== blog.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
