@@ -13,7 +13,8 @@ import { Section } from "@/components/ui/Section";
 import BlogCard from "@/components/BlogCard";
 
 export async function generateStaticParams() {
-  return BLOGS.map((b) => ({ slug: b.slug }));
+  const blogs = await getPublishedBlogs();
+  return blogs.map((b) => ({ slug: b.slug }));
 }
 
 export async function generateMetadata({
