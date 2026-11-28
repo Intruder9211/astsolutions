@@ -1,274 +1,209 @@
-"use client";
+import React from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { Phone, MessageCircle, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
+import { ALL_SERVICES, getServiceBySlug, getRelatedServices } from "@/lib/services";
+import { SITE_CONFIG } from "@/lib/site-config";
+import { Container } from "@/components/ui/Container";
+import { Section } from "@/components/ui/Section";
+import ServiceCard from "@/components/ServiceCard";
 
-import React, { use } from 'react';
-import Image from 'next/image';
-import { Phone, CheckCircle2, MapPin, Mail, Globe, ChevronRight, Home } from 'lucide-react';
-import RoutesSection from '@/components/RoutesSection';
-import Link from 'next/link';
+export async function generateStaticParams() {
+  return ALL_SERVICES.map((s) => ({ slug: s.slug }));
+}
 
-// Helper for dynamic content generation based on slug
-const getServiceContent = (slug: string) => {
-  const rawTitle = slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  
-  // Select a deterministic image from 1 to 40 based on slug length or character codes
-  const imgIndex = (slug.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % 35) + 1;
-  const heroImg = `/images/gallery/${imgIndex}.webp`;
-  // Special case for Delhi to Agra
-  if (slug === 'delhi-to-agra-taxi') {
-    return {
-      title: "Reliable Taxi from Delhi to Agra",
-      heroImg: "/images/gallery/13.webp",
-      themeColor: "#e0e7ff", // Light Indigo
-      intro: "Traveling from Delhi to Agra is one of the most popular journeys in India, whether for leisure, business, or family trips. Known worldwide for the majestic Taj Mahal, Agra attracts thousands of visitors daily. If you’re looking for a comfortable, safe, and affordable taxi from Delhi to Agra, look no further than AstCab.com – your trusted travel partner. At AstCab, we specialize in providing premium one-way and round-trip taxi services with professional drivers, well-maintained cars, and 24/7 customer support. Whether you’re planning a family outing, a same-day Taj Mahal tour, or a business trip, our taxis ensure a smooth ride.",
-      sections: [
-        {
-          heading: "Why Choose AstCab for Delhi to Agra Taxi?",
-          content: "",
-          list: [
-            "Experienced Drivers – Professional, courteous, and well-versed with Delhi–Agra routes.",
-            "Clean & Comfortable Cars – Choose from Sedans, SUVs, Tempo Travellers, or Luxury Cars.",
-            "Affordable Pricing – Transparent fares with no hidden charges.",
-            "24/7 Booking Support – Book via call, WhatsApp, or email anytime.",
-            "On-Time Pickup & Drop – We value your time and ensure punctual service.",
-            "Safe Rides – Sanitized cars, GPS tracking, and reliable drivers."
-          ]
-        },
-        {
-          heading: "Delhi to Agra Distance and Travel Time",
-          content: "Distance: ~230 km (via Yamuna Expressway)\nTravel Time: 3.5 – 4 hours depending on traffic\nRoute: Delhi → Greater Noida → Yamuna Expressway → Agra\n\nOur drivers take the fastest and safest route, ensuring you reach Agra comfortably without worrying about directions or road conditions.",
-          list: []
-        },
-        {
-          heading: "Delhi to Agra Taxi Options",
-          content: "",
-          list: [
-            "One-Way Taxi from Delhi to Agra: Perfect if you only need a drop. Pay only for one side.",
-            "Round-Trip Taxi: Ideal for tourists who want to return after sightseeing. Flexible return options.",
-            "Same Day Agra Tour by Taxi: Visit the Taj Mahal and return by evening with a same-day package.",
-            "Luxury Cars for Special Travel: Travel in style for corporate or special occasions.",
-            "Tempo Traveller / Group Travel: Spacious and comfortable for large groups or families."
-          ]
-        },
-        {
-          heading: "Popular Attractions in Agra",
-          content: "Our drivers can also suggest the best local eateries and shops during your trip.",
-          list: [
-            "Taj Mahal – Symbol of love and one of the Seven Wonders of the World.",
-            "Agra Fort – A UNESCO World Heritage Site showcasing Mughal grandeur.",
-            "Mehtab Bagh – A scenic garden offering breathtaking views of the Taj.",
-            "Fatehpur Sikri – Historic city built by Emperor Akbar (optional stop).",
-            "Agra Markets – Famous for marble crafts, sweets (Petha), and leather goods."
-          ]
-        }
-      ]
-    };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const service = getServiceBySlug(slug);
+  if (!service) {
+    return { title: "Service Not Found" };
   }
-
-  // Dynamic template for ANY other route
   return {
-    title: `${rawTitle} – Affordable & Comfortable Travel with AST Cab`,
-    heroImg: heroImg,
-    themeColor: "#f3f4f6", // Gray 100
-    intro: `When planning group travel or a quick outstation trip, comfort, affordability, and reliability are top priorities. Whether it’s a family outing, corporate travel, airport transfer, wedding function, or an outstation trip, AST Cab proudly offers the best ${rawTitle}. With years of experience in the travel industry, AST Cab is a trusted name for cab and tempo traveller rentals in Delhi, Ghaziabad, Noida, and nearby regions. Our well-maintained fleet, professional drivers, and transparent pricing make us the preferred choice.`,
-    sections: [
-      {
-        heading: `Why Choose ${rawTitle}?`,
-        content: `Booking ${rawTitle} is ideal when you want the perfect balance of space, comfort, and affordability. If you’re searching for a reasonable price, AST Cab offers value-for-money packages without compromising comfort.`,
-        list: [
-          "Spacious seating and optimal legroom for all passengers",
-          "Comfortable push-back seats for long journeys",
-          "Ample luggage space for heavy travel bags",
-          "Air-conditioned interiors for all-weather comfort",
-          "Suitable for both city rides and long-distance outstation travel"
-        ]
-      },
-      {
-        heading: `Pricing & Packages for ${rawTitle}`,
-        content: "At AST Cab, we believe in transparent and competitive pricing. Our rental charges are designed to suit different travel needs and budgets with absolutely no hidden charges. Factors that affect pricing include:",
-        list: [
-          "Travel duration (hourly, daily, multi-day packages available)",
-          "Distance covered (local city tours or outstation highway trips)",
-          "Type of trip (airport transfers, sightseeing, corporate, wedding logistics)",
-          "AC or Non-AC requirement"
-        ]
-      },
-      {
-        heading: "Local & Outstation Services",
-        content: "Our packages are highly flexible. For local travel in Delhi NCR, explore popular places like India Gate, Red Fort, and Akshardham. For outstation trips, we offer comfortable rides to:",
-        list: [
-          "Jaipur & Agra (Golden Triangle Tours)",
-          "Haridwar & Rishikesh (Pilgrimage & Adventure)",
-          "Manali & Shimla (Hill Station Retreats)",
-          "Mussoorie, Mathura & Vrindavan",
-          "Chandigarh & Punjab Regions"
-        ]
-      },
-      {
-        heading: "Perfect for All Travel Needs",
-        content: "",
-        list: [
-          "Family Trips: Comfortable travel with ample space for kids and elders",
-          "Corporate Travel: Professional, punctual, and discrete service",
-          "Airport Transfers: On-time pickup with dedicated luggage space",
-          "Wedding & Events: Smooth guest transportation and logistics"
-        ]
-      },
-      {
-        heading: "Why AST Cab is the Best Choice in Delhi NCR",
-        content: "Our repeat customers and positive reviews reflect our commitment to quality service. We offer the perfect balance of comfort, affordability, and professionalism.",
-        list: [
-          "Highly competitive pricing in the market",
-          "Clean, sanitized, and well-maintained vehicles",
-          "Experienced, courteous, and police-verified drivers",
-          "24/7 customer support via Call and WhatsApp",
-          "Easy and seamless booking process",
-          "First-aid kits and safety measures in every vehicle"
-        ]
-      }
-    ]
+    title: service.title,
+    description: service.shortDesc,
+    alternates: { canonical: `/services/${service.slug}` },
+    openGraph: {
+      title: `${service.title} | AST Solutions`,
+      description: service.shortDesc,
+      images: [{ url: service.heroImage }],
+    },
   };
 }
 
-export default function DynamicServicePage({ params }: { params: Promise<{ slug: string }> }) {
-  const slug = use(params).slug;
-  const content = getServiceContent(slug);
-  const rawTitle = slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+const BENEFITS = [
+  "100% GPS-secured and commercially licensed vehicles",
+  "Verified, uniformed chauffeurs with highway experience",
+  "Transparent per-KM & package pricing with zero hidden fees",
+  "24x7 dispatch & customer support across Pan-India",
+  "Sanitized, air-conditioned cabins with ample luggage space",
+  "Flexible pickup & drop across Delhi NCR and major cities",
+];
+
+const PRICING_FACTORS = [
+  "Total distance (per-KM rate or fixed outstation package)",
+  "Trip duration and driver allowance per day",
+  "Toll taxes, state border permits, and parking charges (at actuals)",
+];
+
+const PERFECT_FOR = [
+  "Family Vacations & Weekend Getaways",
+  "Corporate Offsites & Executive Travel",
+  "Wedding Guest Logistics & Events",
+  "Char Dham & Pilgrimage Tours",
+];
+
+export default async function ServiceDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const service = getServiceBySlug(slug);
+
+  if (!service) {
+    notFound();
+  }
+
+  const related = getRelatedServices(service.slug, 3);
 
   return (
-    <main className="min-h-screen bg-sand-100 text-navy-900 selection:bg-ocean-500 selection:text-white pb-0">
-      
-      {/* HERO SECTION */}
-      <section 
-        className="pt-32 pb-20 px-4 md:px-8 relative overflow-hidden"
-        style={{ backgroundColor: content.themeColor }}
-      >
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-12">
-          <div className="w-full lg:w-[55%]">
-            
-            {/* Breadcrumbs */}
-            <nav className="flex items-center gap-2 text-sm font-medium text-navy-900/60 mb-6 bg-white/40 inline-flex px-4 py-2 rounded-full backdrop-blur-sm border border-navy-900/5">
-              <Link href="/" className="hover:text-ocean-600 transition-colors flex items-center gap-1">
-                <Home size={14} />
-                Home
-              </Link>
-              <ChevronRight size={14} />
-              <Link href="/services" className="hover:text-ocean-600 transition-colors">
-                Services
-              </Link>
-              <ChevronRight size={14} />
-              <span className="text-ocean-600 font-bold truncate max-w-[200px]">{rawTitle}</span>
-            </nav>
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--ink)] pt-28">
+      {/* Hero */}
+      <Section className="!pt-8 !pb-12">
+        <Container>
+          <nav aria-label="Breadcrumb" className="text-xs font-medium text-[var(--ink-soft)] mb-6 flex items-center gap-2 flex-wrap">
+            <Link href="/" className="hover:text-[var(--accent-strong)]">Home</Link>
+            <span>/</span>
+            <Link href="/services" className="hover:text-[var(--accent-strong)]">Services</Link>
+            <span>/</span>
+            <span className="text-[var(--ink)] font-semibold">{service.title}</span>
+          </nav>
 
-            <h1 
-              className="text-4xl md:text-5xl lg:text-6xl font-medium leading-[1.2] tracking-tight mb-6 text-navy-900"
-              style={{ fontFamily: 'var(--font-fraunces)' }}
-            >
-              {content.title}
-            </h1>
-            <p className="text-base md:text-lg text-navy-900/80 font-light mb-8 max-w-xl leading-relaxed">
-              {content.intro}
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <a 
-                href={`https://api.whatsapp.com/send?phone=919717806764&text=Hello%20AST%20Cab,%20I%20want%20to%20know%20more%20about%20${content.title}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-[#25D366] text-white px-8 py-4 rounded-full text-sm font-bold shadow-xl hover:scale-105 transition-transform flex items-center gap-2"
-              >
-                Book on WhatsApp
-              </a>
-              <a 
-                href="tel:+919717806764"
-                className="bg-navy-900 text-white px-8 py-4 rounded-full text-sm font-bold shadow-xl hover:scale-105 transition-transform flex items-center gap-2"
-              >
-                <Phone size={18} /> Call Now
-              </a>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent-strong)] block">
+                {service.category}
+              </span>
+              <h1 className="text-3xl md:text-5xl font-bold leading-tight">
+                {service.title}
+              </h1>
+              <p className="text-base md:text-lg text-[var(--ink-soft)] leading-relaxed">
+                {service.shortDesc}
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <a
+                  href={service.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-[14px] bg-[var(--accent-strong)] hover:bg-[#b23f15] text-white text-sm font-semibold transition-colors"
+                >
+                  <MessageCircle size={17} strokeWidth={1.5} />
+                  Inquire on WhatsApp
+                </a>
+                <a
+                  href={SITE_CONFIG.primaryPhoneHref}
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded-[14px] border border-[var(--ink)]/25 text-[var(--ink)] hover:bg-[var(--ink)] hover:text-white text-sm font-semibold transition-colors"
+                >
+                  <Phone size={17} strokeWidth={1.5} />
+                  Call {SITE_CONFIG.primaryPhone}
+                </a>
+              </div>
             </div>
-          </div>
 
-          <div className="w-full lg:w-[45%]">
-            <div className="relative w-full aspect-square md:aspect-[4/3] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white/20">
-              <Image 
-                src={content.heroImg} 
-                alt={content.title}
+            <div className="lg:col-span-6 relative aspect-[16/10] rounded-[14px] overflow-hidden shadow-[0_12px_32px_-12px_rgba(23,33,43,.18)] bg-[var(--bg-alt)]">
+              <Image
+                src={service.heroImage}
+                alt={service.title}
                 fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
             </div>
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      {/* LONG FORM CONTENT SECTIONS */}
-      <section className="py-20 px-4 md:px-8 max-w-5xl mx-auto bg-white my-12 rounded-[2rem] shadow-sm border border-navy-900/5">
-        <div className="p-4 md:p-8 space-y-16">
-          {content.sections.map((sec, idx) => (
-            <div key={idx} className="space-y-6">
-              <h2 
-                className="text-3xl md:text-4xl font-medium text-ocean-600 border-b border-ocean-600/20 pb-4"
-                style={{ fontFamily: 'var(--font-fraunces)' }}
+      {/* Benefits 2-col checklist */}
+      <Section variant="alt" className="border-y border-[var(--line)]">
+        <Container>
+          <h2 className="text-2xl md:text-3xl font-bold mb-8">Key Benefits</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {BENEFITS.map((b) => (
+              <div
+                key={b}
+                className="flex items-start gap-3 p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--line)]"
               >
-                {sec.heading}
-              </h2>
-              
-              {sec.content && (
-                <div className="text-lg text-navy-900/80 leading-relaxed font-light whitespace-pre-wrap">
-                  {sec.content}
-                </div>
-              )}
-              
-              {sec.list && sec.list.length > 0 && (
-                <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-                  {sec.list.map((item, i) => (
-                    <li key={i} className="flex items-start gap-3 p-4 bg-sand-100/50 rounded-xl border border-navy-900/5">
-                      <CheckCircle2 className="text-ocean-500 shrink-0 mt-1" size={20} />
-                      <span className="font-medium text-navy-900/80 leading-relaxed">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                <CheckCircle2 size={18} strokeWidth={1.5} className="text-[var(--accent-strong)] shrink-0 mt-0.5" />
+                <span className="text-sm font-medium text-[var(--ink)]">{b}</span>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </Section>
+
+      {/* Pricing Factors, Locations, Perfect For */}
+      <Section variant="default">
+        <Container>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="rounded-[14px] bg-[var(--surface)] border border-[var(--line)] p-6 space-y-4">
+              <h3 className="text-lg font-bold">Pricing Factors</h3>
+              <ul className="space-y-2.5 text-sm text-[var(--ink-soft)]">
+                {PRICING_FACTORS.map((f) => (
+                  <li key={f} className="flex items-start gap-2">
+                    <span className="text-[var(--accent-strong)] font-bold">•</span>
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* CONTACT BANNER */}
-      <section className="bg-navy-900 py-16 px-4 md:px-8 text-center text-white">
-        <h2 
-          className="text-4xl font-medium mb-6"
-          style={{ fontFamily: 'var(--font-fraunces)' }}
-        >
-          Contact AST Cab Today
-        </h2>
-        <p className="text-white/70 mb-8 max-w-2xl mx-auto text-lg">
-          Book your {content.title} with AST Cab today and enjoy affordable, safe, and comfortable travel.
-        </p>
-        
-        <div className="flex flex-col md:flex-row justify-center items-center gap-8 max-w-4xl mx-auto">
-          <a href="/" className="flex items-center gap-3 hover:text-ocean-500 transition-colors">
-            <Globe className="text-ocean-500" />
-            <span>astcab.com</span>
-          </a>
-          <a href="tel:+919717806764" className="flex items-center gap-3 hover:text-ocean-500 transition-colors">
-            <Phone className="text-ocean-500" />
-            <span>+91-9717806764</span>
-          </a>
-          <a href="mailto:promotions.ast@gmail.com" className="flex items-center gap-3 hover:text-ocean-500 transition-colors">
-            <Mail className="text-ocean-500" />
-            <span>promotions.ast@gmail.com</span>
-          </a>
-          <a href="https://maps.google.com/?q=Rajnagar,Ghaziabad" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-ocean-500 transition-colors">
-            <MapPin className="text-ocean-500" />
-            <span>Rajnagar, Ghaziabad</span>
-          </a>
-        </div>
-      </section>
+            <div className="rounded-[14px] bg-[var(--surface)] border border-[var(--line)] p-6 space-y-4">
+              <h3 className="text-lg font-bold flex items-center gap-2">
+                <MapPin size={18} strokeWidth={1.5} className="text-[var(--accent-strong)]" />
+                Locations Served
+              </h3>
+              <p className="text-sm text-[var(--ink-soft)] leading-relaxed">
+                Available across Delhi NCR (New Delhi, Ghaziabad, Noida, Gurgaon, Faridabad) and Pan-India outstation routes including Jaipur, Agra, Rishikesh, Haridwar, Shimla, Manali, and Chandigarh.
+              </p>
+            </div>
 
-      {/* ROUTES SECTION */}
-      <div className="bg-sand-100 py-16">
-        <RoutesSection />
-      </div>
+            <div className="rounded-[14px] bg-[var(--surface)] border border-[var(--line)] p-6 space-y-4">
+              <h3 className="text-lg font-bold flex items-center gap-2">
+                <ShieldCheck size={18} strokeWidth={1.5} className="text-[var(--accent-strong)]" />
+                Perfect For
+              </h3>
+              <ul className="space-y-2 text-sm text-[var(--ink-soft)]">
+                {PERFECT_FOR.map((p) => (
+                  <li key={p}>✓ {p}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
 
+          <p className="mt-8 text-xs text-[var(--ink-soft)]">
+            Note: We provide discreet, reliable, and punctual chauffeur-driven service for all inquiries. Final fare is confirmed transparently before dispatch.
+          </p>
+        </Container>
+      </Section>
+
+      {/* Related Services */}
+      <Section variant="alt" className="border-t border-[var(--line)]">
+        <Container>
+          <h2 className="text-2xl md:text-3xl font-bold mb-8">Related Services</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {related.map((rel) => (
+              <ServiceCard key={rel.slug} service={rel} />
+            ))}
+          </div>
+        </Container>
+      </Section>
     </main>
   );
 }

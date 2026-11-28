@@ -1,55 +1,153 @@
-import React from 'react';
-import Link from 'next/link';
+import React from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { ArrowLeft, MessageCircle, Phone } from "lucide-react";
+import { BLOGS, getBlogBySlug } from "@/lib/blogs";
+import { SITE_CONFIG, whatsappLink } from "@/lib/site-config";
+import { Container } from "@/components/ui/Container";
+import { Section } from "@/components/ui/Section";
+import BlogCard from "@/components/BlogCard";
 
-export default function BlogPost({ params }: { params: { slug: string } }) {
-  // Demo content mapping based on slug
-  const blogs = {
-    "tempo-traveler-group-trips": {
-      title: "Why Tempo Travelers Are Perfect for Group Trips",
-      date: "10 Oct 2026",
-      image: "https://picsum.photos/1200/600?grayscale&random=1",
-      content: "Discover the unparalleled comfort and convenience of booking a Tempo Traveler for your next family vacation or corporate outing. From spacious seating to ample luggage room, here is everything you need to know. Tempo travelers provide a unique combination of personal space and group togetherness. Whether you're navigating winding hill station roads or cruising down the highway, they offer safety, entertainment systems, and luxurious reclining seats."
+export async function generateStaticParams() {
+  return BLOGS.map((b) => ({ slug: b.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const blog = getBlogBySlug(slug);
+  if (!blog) {
+    return { title: "Article Not Found" };
+  }
+  return {
+    title: blog.title,
+    description: blog.excerpt,
+    alternates: { canonical: `/blogs/${blog.slug}` },
+    openGraph: {
+      type: "article",
+      title: blog.title,
+      description: blog.excerpt,
+      images: [{ url: blog.image }],
     },
-    "weekend-getaways-from-delhi": {
-      title: "Top 5 Weekend Getaways from Delhi by Tempo Traveler",
-      date: "12 Oct 2026",
-      image: "https://picsum.photos/1200/600?grayscale&random=2",
-      content: "Planning a quick escape from the city? Explore these top 5 destinations that are perfect for a weekend trip in a comfortable Tempo Traveler. 1. Jaipur - The Pink City. 2. Agra - The City of Taj. 3. Rishikesh - For adventure seekers. 4. Manali - For snow lovers. 5. Shimla - The Queen of Hills. Traveling in a group makes these trips exponentially more fun and budget-friendly!"
-    },
-    "choosing-right-tempo-traveler": {
-      title: "How to Choose the Right Tempo Traveler Size",
-      date: "15 Oct 2026",
-      image: "https://picsum.photos/1200/600?grayscale&random=3",
-      content: "9-seater, 12-seater, or 16-seater? Choosing the right size can make or break your group trip. Learn the differences and pick the best one for your travel needs. For small families, a 9-seater Maharaja Tempo Traveler offers ultra-luxury seats. For medium groups, a 12-seater is ideal. If you're traveling with extended family or a corporate group, a 16-seater ensures everyone travels together without feeling cramped."
-    }
   };
+}
 
-  const blog = blogs[params.slug as keyof typeof blogs] || {
-    title: "Blog Post Not Found",
-    date: "",
-    image: "https://picsum.photos/1200/600?grayscale",
-    content: "Sorry, the article you are looking for does not exist."
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const blog = getBlogBySlug(slug);
+
+  if (!blog) {
+    notFound();
+  }
+
+  const related = BLOGS.filter((b) => b.slug !== blog.slug);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: blog.title,
+    description: blog.excerpt,
+    author: { "@type": "Organization", name: blog.author },
+    datePublished: blog.date,
+    image: `${SITE_CONFIG.url}${blog.image}`,
   };
 
   return (
-    <div className="pt-32 pb-20 px-4 min-h-screen bg-navy-900 text-white">
-      <div className="max-w-4xl mx-auto">
-        <Link href="/" className="text-ocean-500 hover:underline mb-8 inline-block">
-          &larr; Back to Home
-        </Link>
-        <img 
-          src={blog.image} 
-          alt={blog.title} 
-          className="w-full h-80 object-cover rounded-3xl mb-12 shadow-2xl" 
-        />
-        <h1 className="text-4xl md:text-5xl font-display font-medium tracking-tight mb-4">
-          {blog.title}
-        </h1>
-        <p className="text-[#94a3b8] mb-12">{blog.date}</p>
-        <div className="text-lg leading-relaxed text-[#d1d5db]">
-          <p>{blog.content}</p>
-        </div>
-      </div>
-    </div>
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--ink)] pt-28">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <Section className="!pt-8 !pb-12">
+        <Container className="max-w-[760px]">
+          <Link
+            href="/blogs"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--accent-strong)] hover:underline mb-6"
+          >
+            <ArrowLeft size={14} strokeWidth={1.5} />
+            Back to All Blogs
+          </Link>
+
+          <div className="flex items-center gap-3 text-xs text-[var(--ink-soft)] mb-3">
+            <span>{blog.date}</span>
+            <span>•</span>
+            <span>{blog.readTime}</span>
+            <span>•</span>
+            <span>{blog.author}</span>
+          </div>
+
+          <h1 className="text-3xl md:text-5xl font-bold leading-tight text-[var(--ink)]">
+            {blog.title}
+          </h1>
+
+          <div className="relative aspect-[3/2] w-full rounded-[14px] overflow-hidden my-8 shadow-[0_12px_32px_-12px_rgba(23,33,43,.18)] bg-[var(--bg-alt)]">
+            <Image
+              src={blog.image}
+              alt={blog.title}
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 760px"
+              className="object-cover"
+            />
+          </div>
+
+          <div className="space-y-5 text-base md:text-lg text-[var(--ink)] leading-[1.75]">
+            {blog.content.map((para, idx) => (
+              <p key={idx}>{para}</p>
+            ))}
+          </div>
+
+          {/* Article CTA */}
+          <div className="mt-12 p-6 rounded-[14px] bg-[var(--bg-alt)] border border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-bold">Planning a group trip?</h2>
+              <p className="text-sm text-[var(--ink-soft)]">
+                Get a transparent quote for your dates and group size.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={whatsappLink(`Hello AST Solutions, I read "${blog.title}" and would like to inquire about a Tempo Traveller.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-[12px] bg-[var(--accent-strong)] text-white text-xs font-semibold"
+              >
+                <MessageCircle size={15} strokeWidth={1.5} />
+                WhatsApp
+              </a>
+              <a
+                href={SITE_CONFIG.primaryPhoneHref}
+                className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] text-xs font-semibold"
+              >
+                <Phone size={15} strokeWidth={1.5} />
+                Call
+              </a>
+            </div>
+          </div>
+        </Container>
+      </Section>
+
+      {/* Related Articles */}
+      <Section variant="alt" className="border-t border-[var(--line)]">
+        <Container>
+          <h2 className="text-2xl font-bold mb-6">More Travel Insights</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {related.map((b) => (
+              <BlogCard key={b.slug} blog={b} />
+            ))}
+          </div>
+        </Container>
+      </Section>
+    </main>
   );
 }

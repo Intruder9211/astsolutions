@@ -1,270 +1,222 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Home, Info, Car, Bus, Map, Grid, Image as ImageIcon, Phone, X } from "lucide-react";
+import { Phone, MessageCircle, Menu, X } from "lucide-react";
+import { SITE_CONFIG, whatsappLink } from "@/lib/site-config";
+import { useInquiry } from "@/components/InquiryDrawer";
+
+const NAV_ITEMS = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Cars", href: "/cars" },
+  { label: "Tempo", href: "/tempo" },
+  { label: "Urbania", href: "/urbania" },
+  { label: "Services", href: "/services" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "Blogs", href: "/blogs" },
+  { label: "Contact", href: "/contact" },
+];
 
 export default function Header() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
+  const pathname = usePathname();
+  const { openInquiry } = useInquiry();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navLinks = [
-    { name: "About", href: "/about" },
-    { name: "Cars", href: "/cars" },
-    { name: "Tempo", href: "/tempo" },
-    { name: "Urbania", href: "/urbania" },
-    { name: "Services", href: "/services", hasMegaMenu: true },
-    { name: "Gallery", href: "/gallery" },
-    { name: "Contact", href: "/contact" },
-  ];
+  const isHome = pathname === "/";
 
-  const mobileNavLinks = [
-    { name: "Home", href: "/", icon: <Home className="w-[14px] h-[14px]" /> },
-    { name: "About", href: "/about", icon: <Info className="w-[14px] h-[14px]" /> },
-    { name: "Cars", href: "/cars", icon: <Car className="w-[14px] h-[14px]" /> },
-    { name: "Tempo", href: "/tempo", icon: <Bus className="w-[14px] h-[14px]" /> },
-    { name: "Urbania", href: "/urbania", icon: <Map className="w-[14px] h-[14px]" /> },
-    { name: "Services", href: "/services", icon: <Grid className="w-[14px] h-[14px]" /> },
-    { name: "Gallery", href: "/gallery", icon: <ImageIcon className="w-[14px] h-[14px]" /> },
-    { name: "Contact", href: "/contact", icon: <Phone className="w-[14px] h-[14px]" /> },
-  ];
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  // 6 Distinct SVG Icons for each service
-  const CarIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a2 2 0 0 0-1.6-.8H8.3a2 2 0 0 0-1.6.8L4 11l-5.16.86a1 1 0 0 0-.84.99V16h3m10 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0zM5 16a2 2 0 1 0 4 0 2 2 0 0 0-4 0z"/></svg>
-  );
-  
-  const MapFoldIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-  );
-
-  const KeyIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-  );
-
-  const TransitIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="M8 19l-2 3"/><path d="M16 19l2 3"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/></svg>
-  );
-
-  const UsersIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-  );
-
-  const BusIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
-  );
-
-  const megaMenuContent = [
-    { title: "Delhi to Agra Taxi", href: "/services/delhi-to-agra-taxi", desc: "Premium outstation cabs", icon: <CarIcon /> },
-    { title: "Delhi to Manali", href: "/services/delhi-to-manali", desc: "Group tours & holidays", icon: <MapFoldIcon /> },
-    { title: "Innova on Rent", href: "/services/innova-on-rent", desc: "Luxury SUV rentals", icon: <KeyIcon /> },
-    { title: "12 Seater Traveller", href: "/services/12-seater-traveller", desc: "Spacious family trips", icon: <TransitIcon /> },
-    { title: "15 Seater Traveller", href: "/services/15-seater-traveller", desc: "Extended group travel", icon: <UsersIcon /> },
-    { title: "Mini Bus 20 Seater", href: "/services/mini-bus-20-seater", desc: "Corporate & event transit", icon: <BusIcon /> },
-  ];
+  const isTransparent = isHome && !scrolled && !mobileOpen;
 
   return (
     <>
-      <header className="fixed top-6 inset-x-0 z-50 flex justify-center px-4">
-      <div 
-        className="w-full max-w-7xl bg-[#111111]/90 backdrop-blur-md border border-white/10 rounded-full px-6 py-3 flex items-center justify-between gap-4 xl:gap-8 shadow-2xl relative"
-        onMouseLeave={() => setHoveredMenu(null)}
+      <header
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+          isTransparent
+            ? "bg-transparent text-white"
+            : "bg-[var(--bg)]/95 backdrop-blur-md text-[var(--ink)] border-b border-[var(--line)] shadow-xs"
+        }`}
       >
-        
-        {/* Left: Brand */}
-        <Link href="/" className="flex items-center gap-2 group shrink-0">
-          <div className="w-9 h-9 flex items-center justify-center bg-white rounded-full p-0.5 shadow-sm">
-            <img src="/images/ast_logo.png" alt="AST Solutions Logo" className="w-full h-full object-contain rounded-full" />
-          </div>
-          <span className="text-lg font-display font-medium text-white tracking-wide">
-            AST Solutions
-          </span>
-        </Link>
-
-        {/* Center: Nav Links */}
-        <nav className="hidden md:flex items-center gap-8 h-full">
-          {navLinks.map((link) => (
-            <div 
-              key={link.name}
-              className="relative py-2"
-              onMouseEnter={() => setHoveredMenu(link.hasMegaMenu ? link.name : null)}
-            >
-              <Link
-                href={link.href}
-                className={`text-sm font-body transition-colors duration-200 flex items-center gap-1 ${
-                  hoveredMenu === link.name ? "text-white" : "text-white/70 hover:text-white"
-                }`}
-              >
-                {link.name}
-                {link.hasMegaMenu && (
-                  <svg className={`w-3 h-3 transition-transform duration-300 ${hoveredMenu === link.name ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                )}
-              </Link>
-            </div>
-          ))}
-        </nav>
-
-        {/* Right: Actions */}
-        <div className="hidden md:flex items-center gap-5 shrink-0">
-          <div className="w-px h-5 bg-white/20" />
-          
-          <a
-            href="tel:+919717806764"
-            className="text-sm font-body text-white/80 hover:text-white transition-colors"
-          >
-            +91-9717806764
-          </a>
-          
-          <div className="w-8 h-8 rounded-full overflow-hidden border border-white/20 relative group cursor-pointer">
-            <img 
-              src="/images/header_promo.jpg" 
-              alt="Support" 
-              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+        <div className="mx-auto max-w-[1280px] px-6 md:px-10 h-20 flex items-center justify-between gap-4">
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-2.5 shrink-0" aria-label="AST Solutions Home">
+            <Image
+              src="/images/ast_logo.png"
+              alt="AST Solutions"
+              width={40}
+              height={40}
+              className="w-9 h-9 object-contain"
+              priority
             />
+            <span className="font-bold text-lg tracking-tight">AST Solutions</span>
+          </Link>
+
+          {/* Desktop Nav */}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
+            {NAV_ITEMS.map((item) => {
+              const active =
+                item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative px-3 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? isTransparent
+                        ? "text-white font-semibold"
+                        : "text-[var(--accent-strong)] font-semibold"
+                      : isTransparent
+                      ? "text-white/85 hover:text-white"
+                      : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className={`absolute left-3 right-3 bottom-0.5 h-0.5 rounded-full ${
+                        isTransparent ? "bg-white" : "bg-[var(--accent-strong)]"
+                      }`}
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Desktop Right Actions */}
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
+            <a
+              href={SITE_CONFIG.primaryPhoneHref}
+              className={`inline-flex items-center gap-1.5 text-sm font-semibold min-h-[44px] px-2 transition-colors ${
+                isTransparent ? "text-white hover:text-white/80" : "text-[var(--ink)] hover:text-[var(--accent-strong)]"
+              }`}
+            >
+              <Phone size={15} strokeWidth={1.5} />
+              <span>{SITE_CONFIG.primaryPhone}</span>
+            </a>
+
+            <a
+              href={whatsappLink("Hello AST Solutions, I would like to inquire about a ride.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp"
+              className={`w-11 h-11 rounded-full flex items-center justify-center border transition-colors ${
+                isTransparent
+                  ? "border-white/30 text-white hover:bg-white/10"
+                  : "border-[var(--line)] text-[var(--ink)] hover:bg-[var(--bg-alt)]"
+              }`}
+            >
+              <MessageCircle size={18} strokeWidth={1.5} />
+            </a>
+
+            <button
+              type="button"
+              onClick={() => openInquiry()}
+              className="min-h-[44px] px-5 py-2.5 rounded-[14px] bg-[var(--accent-strong)] hover:bg-[#b23f15] text-white text-sm font-semibold transition-colors cursor-pointer"
+            >
+              Book Now
+            </button>
           </div>
 
+          {/* Mobile Menu Button */}
           <button
-            onClick={() => window.dispatchEvent(new CustomEvent('openBookingModal'))}
-            className="bg-[#7b61ff] hover:bg-[#694deb] text-white text-sm font-medium px-5 py-2 rounded-full transition-colors duration-200"
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            className={`lg:hidden w-11 h-11 rounded-full flex items-center justify-center border ${
+              isTransparent
+                ? "border-white/30 text-white"
+                : "border-[var(--line)] text-[var(--ink)]"
+            }`}
           >
-            Book a Cab
+            {mobileOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
           </button>
         </div>
+      </header>
 
-        {/* Mobile Menu Toggle */}
-        <button
-          className="md:hidden p-2 text-white focus:outline-none"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          <div className="w-5 flex flex-col gap-1.5">
-            <span className={`block h-0.5 bg-current transition-transform ${isMobileMenuOpen ? "rotate-45 translate-y-2" : ""}`} />
-            <span className={`block h-0.5 bg-current transition-opacity ${isMobileMenuOpen ? "opacity-0" : ""}`} />
-            <span className={`block h-0.5 bg-current transition-transform ${isMobileMenuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
-          </div>
-        </button>
-
-        {/* Animated Mega Menu for Services */}
-        <AnimatePresence>
-          {hoveredMenu === "Services" && (
-            <motion.div
-              initial={{ opacity: 0, y: 15, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.98 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="absolute top-full mt-4 left-1/2 -translate-x-1/2 w-[700px] bg-[#111111]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
-              onMouseEnter={() => setHoveredMenu("Services")}
-              onMouseLeave={() => setHoveredMenu(null)}
-            >
-              <div className="p-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#7b61ff]"></div>
-                  <h3 className="text-xs font-bold uppercase tracking-widest" style={{ color: '#64748b' }}>All Services</h3>
-                </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                  {megaMenuContent.map((item, idx) => (
-                    <Link 
-                      href={item.href} 
-                      key={idx} 
-                      onClick={() => { setIsMobileMenuOpen(false); setHoveredMenu(null); }}
-                      className="group flex gap-4 p-3 rounded-xl hover:bg-white/5 hover:-translate-y-1 transition-all duration-300"
-                    >
-                      <div className="shrink-0 mt-1 w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-[#7b61ff] group-hover:scale-110 group-hover:bg-[#7b61ff]/20 transition-all duration-300">
-                        {item.icon}
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-display font-medium group-hover:text-[#7b61ff] transition-colors mb-1" style={{ color: '#ffffff' }}>
-                          {item.title}
-                        </h4>
-                        <p className="text-xs group-hover:text-[#cbd5e1] transition-colors" style={{ color: '#94a3b8' }}>
-                          {item.desc}
-                        </p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-              <div className="bg-white/5 px-6 py-4 border-t border-white/10 flex justify-between items-center">
-                <span className="text-sm" style={{ color: '#94a3b8' }}>Need something else?</span>
-                <Link href="/services" className="text-sm font-medium text-[#7b61ff] hover:text-white transition-colors flex items-center gap-1">
-                  View full catalog <span aria-hidden="true">&rarr;</span>
-                </Link>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </header>
-
-    {/* Off-canvas Mobile Menu */}
-    <AnimatePresence>
-      {isMobileMenuOpen && (
-        <>
+      {/* Mobile Full-Screen Ivory Sheet */}
+      <AnimatePresence>
+        {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[999] md:hidden"
-            onClick={() => setIsMobileMenuOpen(false)}
-          />
-          <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed top-0 right-0 h-full w-[80%] max-w-[320px] bg-[#111111] z-[1000] shadow-2xl flex flex-col md:hidden border-l border-white/10"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.22 }}
+            className="fixed inset-0 z-30 bg-[var(--bg)] text-[var(--ink)] pt-24 pb-28 px-6 overflow-y-auto lg:hidden"
           >
-            <div className="flex items-center justify-between p-6 border-b border-white/10">
-              <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2 group">
-                <div className="w-8 h-8 flex items-center justify-center bg-white rounded-full p-0.5 shadow-sm">
-                  <img src="/images/ast_logo.png" alt="AST Solutions Logo" className="w-full h-full object-contain rounded-full" />
-                </div>
-                <span className="text-base font-display font-medium text-white tracking-wide">
-                  AST Solutions
-                </span>
-              </Link>
-              <button 
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="text-white/70 hover:text-white transition-colors bg-white/5 p-2 rounded-full"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+            <nav className="flex flex-col gap-2" aria-label="Mobile Navigation">
+              {NAV_ITEMS.map((item, idx) => {
+                const active =
+                  item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                return (
+                  <motion.div
+                    key={item.href}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.03 }}
+                  >
+                    <Link
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`block py-3 text-2xl font-bold tracking-tight border-b border-[var(--line)] ${
+                        active ? "text-[var(--accent-strong)]" : "text-[var(--ink)]"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </nav>
 
-            <div className="flex-1 overflow-y-auto py-6 px-4 flex flex-col gap-2">
-              {mobileNavLinks.map((link, idx) => (
-                <Link
-                  key={idx}
-                  href={link.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-all font-body text-sm"
-                >
-                  <div className="text-[#7b61ff]">
-                    {link.icon}
-                  </div>
-                  {link.name}
-                </Link>
-              ))}
-              
-              <div className="mt-8 px-4">
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    window.dispatchEvent(new CustomEvent('openBookingModal'));
-                  }}
-                  className="w-full bg-[#7b61ff] hover:bg-[#694deb] text-white text-sm font-medium px-5 py-3 rounded-full transition-colors duration-200"
-                >
-                  Book a Cab
-                </button>
-              </div>
+            <div className="mt-8 space-y-2 text-sm text-[var(--ink-soft)]">
+              <p className="font-semibold text-[var(--ink)]">24x7 Dispatch</p>
+              <p>{SITE_CONFIG.primaryPhone}</p>
+              <p>{SITE_CONFIG.secondaryPhone}</p>
             </div>
           </motion.div>
-        </>
-      )}
-    </AnimatePresence>
-  </>
+        )}
+      </AnimatePresence>
+
+      {/* Sticky Bottom Bar on Mobile Only */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-[var(--bg)]/95 backdrop-blur-md border-t border-[var(--line)] px-4 py-2.5 flex items-center gap-2">
+        <a
+          href={SITE_CONFIG.primaryPhoneHref}
+          className="flex-1 min-h-[44px] rounded-[12px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] text-xs font-semibold flex items-center justify-center gap-1.5"
+        >
+          <Phone size={15} strokeWidth={1.5} />
+          Call
+        </a>
+        <a
+          href={whatsappLink("Hello AST Solutions, I would like to inquire about a ride.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-1 min-h-[44px] rounded-[12px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] text-xs font-semibold flex items-center justify-center gap-1.5"
+        >
+          <MessageCircle size={15} strokeWidth={1.5} />
+          WhatsApp
+        </a>
+        <button
+          type="button"
+          onClick={() => openInquiry()}
+          className="flex-1 min-h-[44px] rounded-[12px] bg-[var(--accent-strong)] text-white text-xs font-semibold flex items-center justify-center"
+        >
+          Book Now
+        </button>
+      </div>
+    </>
   );
 }
