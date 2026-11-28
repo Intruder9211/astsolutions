@@ -57,6 +57,7 @@ export default function HeroSection() {
           loop
           muted
           playsInline
+          poster="/images/gallery/33.webp"
           className="absolute inset-0 w-full h-full object-cover"
         >
           <source src="/videos/14726179_2160_3840_30fps.mp4" type="video/mp4" />

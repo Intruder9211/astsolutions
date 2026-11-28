@@ -17,6 +17,7 @@ const inquirySchema = z.object({
   passengers: z.string().min(1, "Enter passenger count"),
   vehiclePreference: z.string().min(1, "Select vehicle preference"),
   name: z.string().min(2, "Enter your name"),
+  email: z.string().email("Enter a valid email address"),
   phone: z
     .string()
     .regex(/^(\+91[\-\s]?)?[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
@@ -49,6 +50,7 @@ export function useInquiry() {
 export function InquiryProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState("");
 
   const {
     register,
@@ -67,6 +69,7 @@ export function InquiryProvider({ children }: { children: React.ReactNode }) {
       passengers: "4",
       vehiclePreference: "Swift Dzire / Sedan",
       name: "",
+      email: "",
       phone: "",
     },
   });
@@ -85,6 +88,7 @@ export function InquiryProvider({ children }: { children: React.ReactNode }) {
         passengers: prefill.passengers || "4",
         vehiclePreference: prefill.vehiclePreference || "Swift Dzire / Sedan",
         name: "",
+        email: "",
         phone: "",
       });
     }
@@ -103,7 +107,31 @@ export function InquiryProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", handleKey);
   }, [isOpen]);
 
-  const onSubmit = (data: InquiryFormData) => {
+  const onSubmit = async (data: InquiryFormData) => {
+    try {
+      await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: data.name,
+          customer_email: data.email,
+          customer_phone: data.phone,
+          form_type: "Inquiry Drawer",
+          source_page: typeof window !== "undefined" ? window.location.pathname : "/",
+          submitted_data: {
+            pickup: data.pickup,
+            destination: data.destination,
+            travelDate: data.travelDate,
+            returnDate: data.hasReturn ? data.returnDate : undefined,
+            passengers: data.passengers,
+            vehiclePreference: data.vehiclePreference,
+          },
+        }),
+      });
+    } catch {
+      // Non-blocking: still proceed to WhatsApp handoff
+    }
+
     const lines = [
       `Hello AST Solutions, I would like to request a quote (Inquiry):`,
       `Name: ${data.name}`,
@@ -119,6 +147,7 @@ export function InquiryProvider({ children }: { children: React.ReactNode }) {
       .join("\n");
 
     const url = whatsappLink(lines);
+    setLastWhatsappUrl(url);
     setSubmitted(true);
     window.open(url, "_blank", "noopener,noreferrer");
   };
@@ -173,6 +202,17 @@ export function InquiryProvider({ children }: { children: React.ReactNode }) {
                       Opening WhatsApp, we will confirm availability and fare with you. This is an inquiry only.
                     </p>
                     <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+                      {lastWhatsappUrl && (
+                        <a
+                          href={lastWhatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-[14px] bg-[var(--accent-strong)] text-white text-sm font-semibold"
+                        >
+                          <MessageCircle size={16} strokeWidth={1.5} />
+                          Open WhatsApp
+                        </a>
+                      )}
                       <a
                         href={SITE_CONFIG.primaryPhoneHref}
                         className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-[14px] border border-[var(--ink)]/20 text-sm font-semibold hover:bg-[var(--ink)] hover:text-white transition-colors"
@@ -180,13 +220,6 @@ export function InquiryProvider({ children }: { children: React.ReactNode }) {
                         <Phone size={16} strokeWidth={1.5} />
                         Call {SITE_CONFIG.primaryPhone}
                       </a>
-                      <button
-                        type="button"
-                        onClick={() => setSubmitted(false)}
-                        className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-[14px] bg-[var(--accent-strong)] text-white text-sm font-semibold"
-                      >
-                        New Inquiry
-                      </button>
                     </div>
                   </div>
                 ) : (
@@ -299,6 +332,17 @@ export function InquiryProvider({ children }: { children: React.ReactNode }) {
                         />
                         {errors.phone && <p className="text-xs text-[var(--accent-strong)] mt-1">{errors.phone.message}</p>}
                       </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5">Email Address *</label>
+                      <input
+                        type="email"
+                        {...register("email")}
+                        placeholder="you@example.com"
+                        className="w-full min-h-[44px] px-3.5 rounded-[8px] bg-[var(--surface)] border border-[var(--line)] text-sm"
+                      />
+                      {errors.email && <p className="text-xs text-[var(--accent-strong)] mt-1">{errors.email.message}</p>}
                     </div>
 
                     <button

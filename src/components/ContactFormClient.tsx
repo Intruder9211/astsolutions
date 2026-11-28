@@ -26,6 +26,7 @@ type ContactFormData = z.infer<typeof contactSchema>;
 
 export default function ContactFormClient() {
   const [submitted, setSubmitted] = useState(false);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState("");
 
   const {
     register,
@@ -48,7 +49,31 @@ export default function ContactFormClient() {
     },
   });
 
-  const onSubmit = (data: ContactFormData) => {
+  const onSubmit = async (data: ContactFormData) => {
+    try {
+      await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: `${data.firstName} ${data.lastName}`.trim(),
+          customer_email: data.email,
+          customer_phone: data.phone,
+          form_type: "Contact Form",
+          source_page: "/contact",
+          submitted_data: {
+            vehicleType: data.vehicleType,
+            pickup: data.pickup,
+            destination: data.destination,
+            travelDate: data.travelDate,
+            passengers: data.passengers,
+            message: data.message,
+          },
+        }),
+      });
+    } catch {
+      // Non-blocking: still proceed to WhatsApp handoff
+    }
+
     const text = [
       `Hello AST Solutions, new Contact Inquiry:`,
       `Name: ${data.firstName} ${data.lastName}`,
@@ -64,8 +89,10 @@ export default function ContactFormClient() {
       .filter(Boolean)
       .join("\n");
 
+    const url = whatsappLink(text);
+    setLastWhatsappUrl(url);
     setSubmitted(true);
-    window.open(whatsappLink(text), "_blank", "noopener,noreferrer");
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   if (submitted) {
@@ -78,16 +105,29 @@ export default function ContactFormClient() {
         <p className="text-sm text-[var(--ink-soft)]">
           Opening WhatsApp, we will confirm availability and fare with you. This is an inquiry only.
         </p>
-        <button
-          type="button"
-          onClick={() => {
-            setSubmitted(false);
-            reset();
-          }}
-          className="min-h-[44px] px-6 py-2.5 rounded-[12px] bg-[var(--accent-strong)] text-white text-sm font-semibold cursor-pointer"
-        >
-          Send Another Inquiry
-        </button>
+        <div className="flex flex-wrap justify-center gap-3">
+          {lastWhatsappUrl && (
+            <a
+              href={lastWhatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-[12px] bg-[var(--accent-strong)] text-white text-sm font-semibold"
+            >
+              <MessageCircle size={16} strokeWidth={1.5} />
+              Open WhatsApp
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSubmitted(false);
+              reset();
+            }}
+            className="min-h-[44px] px-6 py-2.5 rounded-[12px] border border-[var(--line)] text-sm font-semibold cursor-pointer"
+          >
+            Send Another Inquiry
+          </button>
+        </div>
       </div>
     );
   }

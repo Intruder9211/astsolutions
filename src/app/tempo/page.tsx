@@ -1,8 +1,10 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TEMPOS } from "@/lib/vehicles";
+import { getPublishedVehicles } from "@/lib/cms";
 import { Container } from "@/components/ui/Container";
+
+export const dynamic = "force-dynamic";
 import { Section } from "@/components/ui/Section";
 import { Chip } from "@/components/ui/Chip";
 import VehicleCard from "@/components/VehicleCard";
@@ -24,7 +26,8 @@ const AMENITIES = [
   "First Aid & Ice Box",
 ];
 
-export default function TempoPage() {
+export default async function TempoPage() {
+  const tempos = await getPublishedVehicles("tempo");
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--ink)] pt-28">
       <Section className="!pt-8 !pb-12">
@@ -61,7 +64,7 @@ export default function TempoPage() {
       <Section variant="default" className="!pt-4">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {TEMPOS.map((tempo) => (
+            {tempos.map((tempo) => (
               <VehicleCard key={tempo.id} vehicle={tempo} />
             ))}
           </div>

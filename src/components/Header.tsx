@@ -9,7 +9,7 @@ import { Phone, MessageCircle, Menu, X } from "lucide-react";
 import { SITE_CONFIG, whatsappLink } from "@/lib/site-config";
 import { useInquiry } from "@/components/InquiryDrawer";
 
-const NAV_ITEMS = [
+const DEFAULT_NAV_ITEMS = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Cars", href: "/cars" },
@@ -26,8 +26,24 @@ export default function Header() {
   const { openInquiry } = useInquiry();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [navItems, setNavItems] = useState(DEFAULT_NAV_ITEMS);
+
+  useEffect(() => {
+    const loadNav = () => {
+      fetch("/api/nav")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.items?.length) setNavItems(d.items);
+        })
+        .catch(() => {});
+    };
+    loadNav();
+    window.addEventListener("ast-nav-updated", loadNav);
+    return () => window.removeEventListener("ast-nav-updated", loadNav);
+  }, [pathname]);
 
   const isHome = pathname === "/";
+  if (pathname.startsWith("/admin")) return null;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -63,7 +79,7 @@ export default function Header() {
 
           {/* Desktop Nav */}
           <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (
@@ -158,7 +174,7 @@ export default function Header() {
             className="fixed inset-0 z-30 bg-[var(--bg)] text-[var(--ink)] pt-24 pb-28 px-6 overflow-y-auto lg:hidden"
           >
             <nav className="flex flex-col gap-2" aria-label="Mobile Navigation">
-              {NAV_ITEMS.map((item, idx) => {
+              {navItems.map((item, idx) => {
                 const active =
                   item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                 return (

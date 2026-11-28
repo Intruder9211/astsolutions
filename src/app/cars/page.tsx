@@ -1,8 +1,10 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CARS } from "@/lib/vehicles";
+import { getPublishedVehicles } from "@/lib/cms";
 import { Container } from "@/components/ui/Container";
+
+export const dynamic = "force-dynamic";
 import { Section } from "@/components/ui/Section";
 import VehicleCard from "@/components/VehicleCard";
 import RoutesNetwork from "@/components/RoutesNetwork";
@@ -14,7 +16,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/cars" },
 };
 
-export default function CarsPage() {
+export default async function CarsPage() {
+  const cars = await getPublishedVehicles("car");
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--ink)] pt-28">
       <Section className="!pt-8 !pb-12">
@@ -45,7 +48,7 @@ export default function CarsPage() {
       <Section variant="default" className="!pt-4">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {CARS.map((car) => (
+            {cars.map((car) => (
               <VehicleCard key={car.id} vehicle={car} />
             ))}
           </div>

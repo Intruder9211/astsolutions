@@ -1,8 +1,10 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getGalleryManifest } from "@/lib/gallery";
+import { getPublishedGallery } from "@/lib/cms";
 import { Container } from "@/components/ui/Container";
+
+export const dynamic = "force-dynamic";
 import { Section } from "@/components/ui/Section";
 import GalleryClient from "@/components/GalleryClient";
 
@@ -13,8 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/gallery" },
 };
 
-export default function GalleryPage() {
-  const images = getGalleryManifest();
+export default async function GalleryPage() {
+  const images = await getPublishedGallery();
 
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--ink)] pt-28">

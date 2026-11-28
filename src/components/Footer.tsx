@@ -1,6 +1,9 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { MapPin, Phone, Mail, ShieldCheck, Car, Clock, CreditCard, Map } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/site-config";
 
@@ -42,6 +45,8 @@ const OVERVIEW = [
 ];
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return null;
   const activeSocials = SITE_CONFIG.socials.filter((s) => Boolean(s.href));
 
   return (

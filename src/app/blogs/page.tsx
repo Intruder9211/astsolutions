@@ -1,8 +1,10 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BLOGS } from "@/lib/blogs";
+import { getPublishedBlogs } from "@/lib/cms";
 import { Container } from "@/components/ui/Container";
+
+export const dynamic = "force-dynamic";
 import { Section } from "@/components/ui/Section";
 import BlogCard from "@/components/BlogCard";
 
@@ -13,7 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blogs" },
 };
 
-export default function BlogsPage() {
+export default async function BlogsPage() {
+  const blogs = await getPublishedBlogs();
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--ink)] pt-28">
       <Section className="!pt-8 !pb-10">
@@ -44,7 +47,7 @@ export default function BlogsPage() {
       <Section variant="default" className="!pt-4">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {BLOGS.map((blog) => (
+            {blogs.map((blog) => (
               <BlogCard key={blog.slug} blog={blog} />
             ))}
           </div>
