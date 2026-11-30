@@ -66,9 +66,9 @@ export default function Footer() {
   const branchAddress = live?.branch_address || SITE_CONFIG.offices.branch.address;
 
   return (
-    <footer className="relative bg-[var(--bg-alt)] text-[var(--ink)] border-t border-[var(--line)] pt-20 pb-24 lg:pb-12 overflow-hidden">
+    <footer className="relative bg-[var(--bg-alt)] text-[var(--ink)] border-t border-[var(--line)] pt-12 pb-16 lg:pb-6 overflow-hidden">
       <div className="mx-auto max-w-[1280px] px-6 md:px-10 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-16 border-b border-[var(--line)]">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-[var(--line)]">
           {/* Brand + Key Strengths */}
           <div className="lg:col-span-4 space-y-6">
             <Link href="/" className="inline-flex items-center gap-2.5">
@@ -227,7 +227,7 @@ export default function Footer() {
       {/* Large faint wordmark decoration */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none text-center font-bold text-[18vw] leading-none tracking-tighter text-[var(--ink)]/[0.03] -mb-10"
+        className="pointer-events-none select-none text-center font-bold text-[12vw] leading-none tracking-tighter text-[var(--ink)]/[0.03] -mb-6"
       >
         AST
       </div>

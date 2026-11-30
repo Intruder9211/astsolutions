@@ -18,10 +18,15 @@ export const metadata: Metadata = {
 };
 
 const FLEET_TILES = [
-  { title: "Premium Cars", desc: "Swift Dzire, Etios & comfortable sedans for city and outstation rides.", image: "/images/gallery/1.webp", href: "/cars" },
-  { title: "Innova Series", desc: "Innova Crysta & Classic MUVs for executive and family travel.", image: "/images/gallery/9.webp", href: "/cars" },
-  { title: "Tempo Travellers", desc: "9 to 26 seater Maharaja & AC Tempo Travellers for group tours.", image: "/images/2.png", href: "/tempo" },
-  { title: "Urbania & Coaches", desc: "Next-gen Force Urbania luxury vans for VIP & corporate groups.", image: "/images/1_1.png", href: "/urbania" },
+  { title: "Sedan", desc: "Swift Dzire, Etios & comfortable city/outstation sedans.", image: "/images/Suzuki-Dezre.jpg", href: "/cars" },
+  { title: "Premium Sedan", desc: "Ciaz & Verna for executive and business travel.", image: "/images/Suzuki-Ciaz.jpg", href: "/cars" },
+  { title: "SUV", desc: "Ertiga & KIA Carens for comfortable family trips.", image: "/images/Suzuki-Ertiga.jpg", href: "/cars" },
+  { title: "Premium SUV", desc: "Innova Crysta & Fortuner for luxury highway journeys.", image: "/images/Toyota-Innova.jpg", href: "/cars" },
+  { title: "Urbania Maharaja 1x1", desc: "9 & 12 Seater ultra-luxury Force Urbania coaches.", image: "/images/1_1.png", href: "/urbania" },
+  { title: "Urbania 16 Seater", desc: "Spacious 16 Seater Force Urbania for VIP group travel.", image: "/images/3_1.png", href: "/urbania" },
+  { title: "Traveller Maharaja", desc: "9, 12, 15, 20 & 25 Seater Maharaja Tempo Travellers.", image: "/images/2.png", href: "/tempo" },
+  { title: "Mini Bus", desc: "27, 29, 32 & 34 Seater AC Mini Buses for large groups.", image: "/images/4.png", href: "/tempo" },
+  { title: "Bus", desc: "40, 50, 53 & 55 Seater Luxury Buses for events & tours.", image: "/images/gallery/32.webp", href: "/services" },
 ];
 
 export default function AboutPage() {
@@ -39,16 +44,44 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-5">
               <span className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent-strong)] block">
-                Our Story
+                Your Journey, Our Responsibility!
               </span>
-              <h1 className="text-4xl md:text-6xl font-bold leading-tight">
-                A Legacy of{" "}
+              <h1 className="text-4xl md:text-5xl font-bold leading-tight">
+                AST Solutions For{" "}
                 <span className="font-editorial-italic font-normal text-[var(--accent-strong)]">
-                  Safety &amp; Trust.
+                  Travel Pvt. Ltd.
                 </span>
               </h1>
-              <p className="text-base md:text-lg text-[var(--ink-soft)] leading-relaxed">
-                Founded by {SITE_CONFIG.founder}, AST Solutions has grown into a trusted travel partner across Delhi NCR and Pan-India—offering clean, GPS-secured vehicles and verified chauffeurs for every occasion.
+              <p className="text-base text-[var(--ink-soft)] leading-relaxed">
+                AST Solutions For Travel Pvt. Ltd. (AST CAB Service) is a professional transportation and travel service company committed to providing safe, reliable, comfortable, and affordable travel solutions. We specialize in delivering premium transportation services for individuals, families, corporate clients, businesses, and organizations.
+              </p>
+              <p className="text-base text-[var(--ink-soft)] leading-relaxed">
+                With a wide range of vehicles, including Luxury Tempo Travellers, Urbania, Mini Buses, Luxury Buses, Innova Crysta, Ertiga, Dzire, and other vehicles, we provide customized transportation solutions for every travel requirement.
+              </p>
+              <div className="pt-2">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink)] mb-3">
+                  Our Services Include:
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-[var(--ink-soft)]">
+                  {[
+                    "Corporate & Employee Transportation",
+                    "Airport Pickup & Drop Services",
+                    "Outstation & One-Way Trips",
+                    "Wedding & Event Transportation",
+                    "Family Tours & Group Travel",
+                    "School & College Transportation",
+                    "Business & Corporate Travel",
+                    "Customized Travel Solutions",
+                  ].map((item) => (
+                    <div key={item} className="flex items-center gap-2">
+                      <span className="text-[var(--accent-strong)] font-bold">✓</span>
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <p className="text-sm font-medium text-[var(--ink)] pt-1">
+                At AST CAB Service, customer satisfaction, punctuality, vehicle quality, and passenger safety are our top priorities.
               </p>
             </div>
             <div className="lg:col-span-6 relative aspect-[16/10] rounded-[14px] overflow-hidden shadow-[0_12px_32px_-12px_rgba(23,33,43,.18)]">
@@ -88,7 +121,7 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {FLEET_TILES.map((tile) => (
               <Link
                 key={tile.title}

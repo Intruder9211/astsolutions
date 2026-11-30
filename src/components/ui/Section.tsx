@@ -22,7 +22,7 @@ export function Section({
   return (
     <section
       id={id}
-      className={`py-[clamp(72px,10vw,140px)] ${bgMap[variant]} ${className}`}
+      className={`py-12 md:py-16 ${bgMap[variant]} ${className}`}
     >
       {children}
     </section>
