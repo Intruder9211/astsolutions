@@ -19,7 +19,7 @@ const contactSchema = z.object({
   destination: z.string().optional(),
   travelDate: z.string().optional(),
   passengers: z.string().optional(),
-  message: z.string().min(5, "Please enter a brief message"),
+  message: z.string().optional(),
 });
 
 type ContactFormData = z.infer<typeof contactSchema>;
@@ -49,42 +49,18 @@ export default function ContactFormClient() {
     },
   });
 
-  const onSubmit = async (data: ContactFormData) => {
-    try {
-      await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customer_name: `${data.firstName} ${data.lastName}`.trim(),
-          customer_email: data.email,
-          customer_phone: data.phone,
-          form_type: "Contact Form",
-          source_page: "/contact",
-          submitted_data: {
-            vehicleType: data.vehicleType,
-            pickup: data.pickup,
-            destination: data.destination,
-            travelDate: data.travelDate,
-            passengers: data.passengers,
-            message: data.message,
-          },
-        }),
-      });
-    } catch {
-      // Non-blocking: still proceed to WhatsApp handoff
-    }
-
+  const onSubmit = (data: ContactFormData) => {
     const text = [
-      `Hello AST Solutions, new Contact Inquiry:`,
+      `*New Contact Inquiry – AST Solutions*`,
       `Name: ${data.firstName} ${data.lastName}`,
       `Email: ${data.email}`,
       `Phone: ${data.phone}`,
-      `Vehicle: ${data.vehicleType}`,
-      data.pickup ? `Pickup: ${data.pickup}` : null,
+      `Vehicle Type: ${data.vehicleType}`,
+      data.pickup ? `Pickup Location: ${data.pickup}` : null,
       data.destination ? `Destination: ${data.destination}` : null,
-      data.travelDate ? `Date: ${data.travelDate}` : null,
+      data.travelDate ? `Travel Date: ${data.travelDate}` : null,
       data.passengers ? `Passengers: ${data.passengers}` : null,
-      `Message: ${data.message}`,
+      data.message?.trim() ? `Message: ${data.message.trim()}` : null,
     ]
       .filter(Boolean)
       .join("\n");
@@ -238,7 +214,7 @@ export default function ContactFormClient() {
       </div>
 
       <div>
-        <label className="block text-xs font-semibold mb-1.5">Message *</label>
+        <label className="block text-xs font-semibold mb-1.5">Message (Optional)</label>
         <textarea
           rows={4}
           {...register("message")}

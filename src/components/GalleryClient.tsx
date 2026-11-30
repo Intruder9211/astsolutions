@@ -21,23 +21,23 @@ export default function GalleryClient({ images }: { images: GalleryImage[] }) {
 
           return (
             <button
-              key={img.src}
+              key={`${img.src}-${idx}`}
               type="button"
               onClick={() => setLightboxIndex(idx)}
-              className={`group relative w-full ${aspectClass} rounded-[14px] overflow-hidden bg-[var(--surface)] border border-[var(--line)] block break-inside-avoid cursor-pointer`}
+              className="group w-full rounded-[14px] overflow-hidden bg-[var(--surface)] border border-[var(--line)] block break-inside-avoid cursor-pointer text-left shadow-xs hover:shadow-md transition-shadow"
               aria-label={`Open ${img.alt}`}
             >
-              <Image
-                src={img.src}
-                alt={img.alt}
-                fill
-                sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-[var(--navy)]/0 group-hover:bg-[var(--navy)]/35 transition-colors flex items-end p-3">
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium text-white">
-                  {img.alt}
-                </span>
+              <div className={`relative w-full ${aspectClass} overflow-hidden bg-[var(--bg-alt)]`}>
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  fill
+                  sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="px-3 py-2.5 border-t border-[var(--line)]">
+                <p className="text-xs font-semibold text-[var(--ink)] truncate">{img.alt}</p>
               </div>
             </button>
           );
