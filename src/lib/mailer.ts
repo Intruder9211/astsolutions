@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { query } from "./db";
+import { decryptSecret } from "./crypto";
 
 function escapeHtml(str: string): string {
   return str
@@ -41,7 +42,7 @@ async function getSmtpConfig(): Promise<SmtpConfig | null> {
     const row = res.rows[0];
     const host = row?.smtp_host || process.env.SMTP_HOST || "";
     const user = row?.smtp_user || process.env.SMTP_USER || "";
-    const pass = row?.smtp_pass || process.env.SMTP_PASS || "";
+    const pass = (row?.smtp_pass ? decryptSecret(row.smtp_pass) : "") || process.env.SMTP_PASS || "";
 
     if (!host || !user || !pass) return null;
 

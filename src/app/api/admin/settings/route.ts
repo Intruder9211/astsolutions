@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { ensureDatabaseSchema } from "@/lib/schema";
+import { encryptSecret } from "@/lib/crypto";
 
 export async function GET() {
   const session = await getAdminSession();
@@ -58,7 +59,7 @@ export async function PUT(req: NextRequest) {
           Number(e.smtp_port) || 587,
           Boolean(e.smtp_secure),
           e.smtp_user || "",
-          e.smtp_pass,
+          encryptSecret(String(e.smtp_pass)),
           e.from_email || "",
           e.from_name || "AST Solutions",
           e.admin_notification_email || "",
