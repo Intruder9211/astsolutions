@@ -132,6 +132,10 @@ export async function ensureDatabaseSchema(): Promise<boolean> {
 
     CREATE INDEX IF NOT EXISTS idx_leads_status ON leads(status);
     CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_vehicles_pub_type ON vehicles(type, is_published, display_order);
+    CREATE INDEX IF NOT EXISTS idx_blogs_status_created ON blogs(status, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_pages_pub_order ON pages(is_published, display_order);
+    CREATE INDEX IF NOT EXISTS idx_gallery_pub_order ON gallery_images(is_published, display_order);
 
     CREATE TABLE IF NOT EXISTS email_settings (
       id INTEGER PRIMARY KEY DEFAULT 1,
