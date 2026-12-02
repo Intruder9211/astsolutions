@@ -101,6 +101,7 @@ export default async function BlogPostPage({
               alt={blog.title}
               fill
               priority
+              unoptimized={blog.image.startsWith("data:")}
               sizes="(max-width: 768px) 100vw, 760px"
               className="object-cover"
             />

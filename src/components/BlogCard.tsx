@@ -22,6 +22,7 @@ export default function BlogCard({ blog, featured = false }: BlogCardProps) {
           src={blog.image}
           alt={blog.title}
           fill
+          unoptimized={blog.image.startsWith("data:")}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
