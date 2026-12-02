@@ -30,9 +30,6 @@ export default function VehicleCard({ vehicle, className = "" }: VehicleCardProp
         <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[var(--navy)]/85 backdrop-blur-sm text-white text-[11px] font-semibold tracking-wider uppercase">
           {vehicle.category}
         </span>
-        <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[var(--surface)]/95 text-[var(--ink)] text-xs font-bold shadow-sm">
-          {vehicle.price}
-        </span>
       </div>
 
       <div className="p-5 flex-1 flex flex-col">

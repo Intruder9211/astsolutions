@@ -78,7 +78,14 @@ export async function getPublishedGallery(): Promise<GalleryImage[]> {
       "SELECT * FROM gallery_images WHERE is_published = TRUE ORDER BY display_order ASC, id DESC"
     );
     if (res.rows.length === 0) return getGalleryManifest();
-    return res.rows.map((r, idx) => {
+    const seen = new Set<string>();
+    const uniqueRows = res.rows.filter((r) => {
+      const url = String(r.image_url);
+      if (seen.has(url)) return false;
+      seen.add(url);
+      return true;
+    });
+    return uniqueRows.map((r, idx) => {
       const aspects: GalleryImage["aspect"][] = ["landscape", "square", "portrait", "landscape"];
       const aspect = aspects[idx % aspects.length];
       return {

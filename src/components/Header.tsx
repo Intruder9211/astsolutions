@@ -5,16 +5,20 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Phone, MessageCircle, Menu, X } from "lucide-react";
+import { Phone, MessageCircle, Menu, X, ChevronDown, Car, CarFront, Sparkles, Bus } from "lucide-react";
 import { SITE_CONFIG, whatsappLink } from "@/lib/site-config";
 import { useInquiry } from "@/components/InquiryDrawer";
+
+const FLEET_DROPDOWN = [
+  { label: "Cars", href: "/cars", icon: Car },
+  { label: "Tempo", href: "/tempo", icon: CarFront },
+  { label: "Urbania", href: "/urbania", icon: Sparkles },
+  { label: "Buses", href: "/tempo", icon: Bus },
+];
 
 const DEFAULT_NAV_ITEMS = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Cars", href: "/cars" },
-  { label: "Tempo", href: "/tempo" },
-  { label: "Urbania", href: "/urbania" },
   { label: "Services", href: "/services" },
   { label: "Gallery", href: "/gallery" },
   { label: "Blogs", href: "/blogs" },
@@ -26,6 +30,7 @@ export default function Header() {
   const { openInquiry } = useInquiry();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [fleetOpen, setFleetOpen] = useState(false);
   const [navItems, setNavItems] = useState(DEFAULT_NAV_ITEMS);
 
   useEffect(() => {
@@ -33,7 +38,12 @@ export default function Header() {
       fetch("/api/nav")
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
-          if (d?.items?.length) setNavItems(d.items);
+          if (d?.items?.length) {
+            const filtered = d.items.filter(
+              (i: { href: string }) => !["/cars", "/tempo", "/urbania"].includes(i.href)
+            );
+            setNavItems(filtered);
+          }
         })
         .catch(() => {});
     };
@@ -79,7 +89,92 @@ export default function Header() {
 
           {/* Desktop Nav */}
           <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
-            {navItems.map((item) => {
+            {navItems.slice(0, 2).map((item) => {
+              const active =
+                item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative px-3 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? isTransparent
+                        ? "text-white font-semibold"
+                        : "text-[var(--accent-strong)] font-semibold"
+                      : isTransparent
+                      ? "text-white/85 hover:text-white"
+                      : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className={`absolute left-3 right-3 bottom-0.5 h-0.5 rounded-full ${
+                        isTransparent ? "bg-white" : "bg-[var(--accent-strong)]"
+                      }`}
+                    />
+                  )}
+                </Link>
+              );
+            })}
+
+            {/* Fleet Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setFleetOpen(true)}
+              onMouseLeave={() => setFleetOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setFleetOpen((p) => !p)}
+                aria-expanded={fleetOpen}
+                className={`inline-flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                  ["/cars", "/tempo", "/urbania"].some((p) => pathname.startsWith(p))
+                    ? isTransparent
+                      ? "text-white font-semibold"
+                      : "text-[var(--accent-strong)] font-semibold"
+                    : isTransparent
+                    ? "text-white/85 hover:text-white"
+                    : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                }`}
+              >
+                <span>Fleet</span>
+                <ChevronDown size={14} className={`transition-transform ${fleetOpen ? "rotate-180" : ""}`} />
+              </button>
+
+              <AnimatePresence>
+                {fleetOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 6 }}
+                    transition={{ duration: 0.18 }}
+                    className="absolute left-0 top-full pt-1.5 w-48 z-50"
+                  >
+                    <div className="rounded-[12px] bg-[var(--surface)] text-[var(--ink)] border border-[var(--line)] shadow-xl py-1.5">
+                      {FLEET_DROPDOWN.map((sub) => {
+                        const Icon = sub.icon;
+                        return (
+                          <Link
+                            key={sub.label}
+                            href={sub.href}
+                            onClick={() => setFleetOpen(false)}
+                            className="group flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--accent-tint)]/50 hover:text-[var(--accent-strong)] transition-all duration-200"
+                          >
+                            <Icon size={16} strokeWidth={1.5} className="text-[var(--accent-strong)] transition-transform duration-200 group-hover:scale-110" />
+                            <span className="transition-transform duration-200 group-hover:translate-x-1">{sub.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {navItems.slice(2).map((item) => {
               const active =
                 item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (
@@ -196,6 +291,25 @@ export default function Header() {
                   </motion.div>
                 );
               })}
+
+              {/* Mobile Fleet Group */}
+              <div className="py-3 border-b border-[var(--line)]">
+                <span className="block text-2xl font-bold tracking-tight text-[var(--ink)] mb-2">
+                  Fleet
+                </span>
+                <div className="pl-4 flex flex-col gap-2">
+                  {FLEET_DROPDOWN.map((sub) => (
+                    <Link
+                      key={sub.label}
+                      href={sub.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="text-base font-semibold text-[var(--ink-soft)] hover:text-[var(--accent-strong)]"
+                    >
+                      {sub.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </nav>
 
             <div className="mt-8 space-y-2 text-sm text-[var(--ink-soft)]">

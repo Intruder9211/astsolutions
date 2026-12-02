@@ -3,11 +3,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Phone, MessageCircle, ShieldCheck, Clock, UserCheck, ArrowRight } from "lucide-react";
+import { Phone, MessageCircle, ShieldCheck, Clock, UserCheck, ArrowRight, ArrowLeftRight } from "lucide-react";
 import { SITE_CONFIG, whatsappLink } from "@/lib/site-config";
 import { useInquiry } from "@/components/InquiryDrawer";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { LocationInput } from "@/components/ui/LocationInput";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -146,30 +147,44 @@ export default function HeroSection() {
 
         <form
           onSubmit={handleQuickQuote}
-          className="hidden md:grid grid-cols-5 gap-3 p-3 rounded-[14px] bg-[var(--surface)]/95 backdrop-blur-md text-[var(--ink)] shadow-[0_12px_32px_-12px_rgba(15,27,45,.45)] border border-white/20"
+          className="hidden md:flex items-center gap-2 p-3 rounded-[14px] bg-[var(--surface)]/95 backdrop-blur-md text-[var(--ink)] shadow-[0_12px_32px_-12px_rgba(15,27,45,.45)] border border-white/20"
         >
-          <input
-            type="text"
-            value={pickup}
-            onChange={(e) => setPickup(e.target.value)}
-            placeholder="Pickup (e.g. Delhi)"
-            aria-label="Pickup location"
-            className="min-h-[44px] px-3.5 rounded-[8px] bg-[var(--bg)] border border-[var(--line)] text-sm"
-          />
-          <input
-            type="text"
-            value={destination}
-            onChange={(e) => setDestination(e.target.value)}
-            placeholder="Destination (e.g. Jaipur)"
-            aria-label="Destination"
-            className="min-h-[44px] px-3.5 rounded-[8px] bg-[var(--bg)] border border-[var(--line)] text-sm"
-          />
+          <div className="flex-1">
+            <LocationInput
+              value={pickup}
+              onChange={setPickup}
+              placeholder="Pickup (e.g. Delhi)"
+              ariaLabel="Pickup location"
+              className="w-full min-h-[44px] px-3.5 rounded-[8px] bg-[var(--bg)] border border-[var(--line)] text-sm"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setPickup(destination);
+              setDestination(pickup);
+            }}
+            aria-label="Swap pickup and destination"
+            title="Swap locations"
+            className="shrink-0 w-9 h-9 rounded-full border border-[var(--line)] bg-[var(--bg)] hover:bg-[var(--accent-tint)] hover:text-[var(--accent-strong)] flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <ArrowLeftRight size={15} strokeWidth={1.5} />
+          </button>
+          <div className="flex-1">
+            <LocationInput
+              value={destination}
+              onChange={setDestination}
+              placeholder="Destination (e.g. Jaipur)"
+              ariaLabel="Destination"
+              className="w-full min-h-[44px] px-3.5 rounded-[8px] bg-[var(--bg)] border border-[var(--line)] text-sm"
+            />
+          </div>
           <input
             type="date"
             value={travelDate}
             onChange={(e) => setTravelDate(e.target.value)}
             aria-label="Travel date"
-            className="min-h-[44px] px-3.5 rounded-[8px] bg-[var(--bg)] border border-[var(--line)] text-sm"
+            className="w-40 min-h-[44px] px-3.5 rounded-[8px] bg-[var(--bg)] border border-[var(--line)] text-sm"
           />
           <input
             type="number"
@@ -179,11 +194,11 @@ export default function HeroSection() {
             onChange={(e) => setPassengers(e.target.value)}
             placeholder="Passengers"
             aria-label="Number of passengers"
-            className="min-h-[44px] px-3.5 rounded-[8px] bg-[var(--bg)] border border-[var(--line)] text-sm"
+            className="w-24 min-h-[44px] px-3.5 rounded-[8px] bg-[var(--bg)] border border-[var(--line)] text-sm"
           />
           <button
             type="submit"
-            className="min-h-[44px] rounded-[10px] bg-[var(--accent-strong)] hover:bg-[#b23f15] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="shrink-0 min-h-[44px] px-6 rounded-[10px] bg-[var(--accent-strong)] hover:bg-[#b23f15] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <span>Get Quote</span>
             <ArrowRight size={15} strokeWidth={1.5} />

@@ -60,7 +60,7 @@ export default function Footer() {
   const branchAddress = live?.branch_address || SITE_CONFIG.offices.branch.address;
 
   return (
-    <footer className="relative bg-[var(--navy)] text-white pt-1 pb-20 lg:pb-8">
+    <footer className="relative bg-[var(--navy)] text-white mt-20 pt-1 pb-20 lg:pb-8">
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
         {/* Floating Card (half above, half inside) */}
         <div className="relative z-20 -mt-20 rounded-[20px] bg-[radial-gradient(ellipse_at_center,_#FFFFFF_0%,_#FAF9F6_55%,_#FFE9DD_100%)] text-[var(--ink)] p-6 md:p-10 shadow-2xl border border-[var(--line)]">
@@ -106,7 +106,7 @@ export default function Footer() {
               </h3>
               <nav className="flex flex-col gap-2.5" aria-label="Company Links">
                 {COMPANY_LINKS.map((l) => (
-                  <Link key={l.href} href={l.href} className="text-sm text-[var(--ink-soft)] hover:text-[var(--accent-strong)] transition-colors w-fit">
+                  <Link key={l.href} href={l.href} className="text-sm text-[var(--ink-soft)] hover:text-[var(--accent-strong)] hover:translate-x-1 transition-all duration-200 w-fit">
                     {l.label}
                   </Link>
                 ))}
@@ -119,7 +119,7 @@ export default function Footer() {
               </h3>
               <nav className="flex flex-col gap-2.5" aria-label="Fleet Links">
                 {FLEET_LINKS.map((l) => (
-                  <Link key={l.href} href={l.href} className="text-sm text-[var(--ink-soft)] hover:text-[var(--accent-strong)] transition-colors w-fit">
+                  <Link key={l.href} href={l.href} className="text-sm text-[var(--ink-soft)] hover:text-[var(--accent-strong)] hover:translate-x-1 transition-all duration-200 w-fit">
                     {l.label}
                   </Link>
                 ))}
@@ -132,7 +132,7 @@ export default function Footer() {
               </h3>
               <nav className="flex flex-col gap-2.5" aria-label="Service Links">
                 {SERVICE_LINKS.map((l) => (
-                  <Link key={l.href} href={l.href} className="text-sm text-[var(--ink-soft)] hover:text-[var(--accent-strong)] transition-colors w-fit">
+                  <Link key={l.href} href={l.href} className="text-sm text-[var(--ink-soft)] hover:text-[var(--accent-strong)] hover:translate-x-1 transition-all duration-200 w-fit">
                     {l.label}
                   </Link>
                 ))}
@@ -145,7 +145,7 @@ export default function Footer() {
               </h3>
               <nav className="flex flex-col gap-2.5" aria-label="Legal Links">
                 {LEGAL_LINKS.map((l) => (
-                  <Link key={l.href} href={l.href} className="text-sm text-[var(--ink-soft)] hover:text-[var(--accent-strong)] transition-colors w-fit">
+                  <Link key={l.href} href={l.href} className="text-sm text-[var(--ink-soft)] hover:text-[var(--accent-strong)] hover:translate-x-1 transition-all duration-200 w-fit">
                     {l.label}
                   </Link>
                 ))}
@@ -176,6 +176,39 @@ export default function Footer() {
             <MapPin size={14} className="text-[var(--accent)] shrink-0" />
             <span>{branchAddress}</span>
           </span>
+        </div>
+
+        {/* Social Icons */}
+        <div className="pt-6 flex items-center justify-center gap-3">
+          {SITE_CONFIG.socials
+            .filter((s) => Boolean(s.href))
+            .map((s) => (
+              <a
+                key={s.name}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.name}
+                title={s.name}
+                className="w-10 h-10 rounded-full border border-white/15 bg-white/5 hover:bg-[var(--accent-strong)] hover:border-[var(--accent-strong)] hover:-translate-y-1 hover:scale-105 text-white flex items-center justify-center transition-all duration-200"
+              >
+                {s.name === "Facebook" && (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                )}
+                {s.name === "Instagram" && (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                )}
+                {s.name === "X" && (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>
+                )}
+                {s.name === "LinkedIn" && (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                )}
+                {s.name === "YouTube" && (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33 2.78 2.78 0 0 0 1.94 2c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>
+                )}
+              </a>
+            ))}
         </div>
 
         {/* Bottom Bar */}

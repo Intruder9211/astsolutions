@@ -46,13 +46,12 @@ export const SITE_CONFIG = {
     { value: 100, suffix: "%", label: "GPS Secured Rides" },
   ],
   serviceAreas: ["Delhi NCR", "Ghaziabad", "Noida", "Gurgaon"],
-  // Leave empty until owner provides real URLs; icons with empty href are hidden
   socials: [
-    { name: "Facebook", href: "" },
-    { name: "Instagram", href: "" },
-    { name: "Twitter", href: "" },
-    { name: "LinkedIn", href: "" },
-    { name: "YouTube", href: "" },
+    { name: "Facebook", href: "https://www.facebook.com/people/AST-Cab-Service/61571248317348/" },
+    { name: "Instagram", href: "https://www.instagram.com/astcab_delhi/?hl=en" },
+    { name: "X", href: "https://x.com/ASTGzb" },
+    { name: "LinkedIn", href: "https://www.linkedin.com/company/ast-p-ltd/" },
+    { name: "YouTube", href: "https://www.youtube.com/@ASTDelhi/videos" },
   ],
   copyright: "© 2026 AST Solutions. All Rights Reserved | Designed by AST Technologies",
 } as const;
