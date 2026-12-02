@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import type { AdminSessionPayload } from "@/lib/auth";
+import BlogEditor from "@/components/admin/BlogEditor";
 
 type SectionKey =
   | "overview"
@@ -108,6 +109,7 @@ export default function AdminDashboardClient({
   const [emailSettings, setEmailSettings] = useState<Record<string, unknown>>({});
 
   const [modal, setModal] = useState<ModalState>(null);
+  const [editingBlog, setEditingBlog] = useState<Record<string, unknown> | null>(null);
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -589,15 +591,24 @@ export default function AdminDashboardClient({
 
         {/* BLOGS MANAGEMENT */}
         {active === "blogs" && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold">Blogs Management</h2>
-              <button
-                type="button"
-                onClick={() =>
-                  setModal({
-                    kind: "blog",
-                    data: {
+          editingBlog ? (
+            <BlogEditor
+              initialData={editingBlog}
+              onCancel={() => setEditingBlog(null)}
+              onSaved={() => {
+                setEditingBlog(null);
+                loadAll();
+              }}
+              notify={notify}
+            />
+          ) : (
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <h2 className="text-2xl font-bold">Blogs Management</h2>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditingBlog({
                       title: "",
                       slug: "",
                       category: "Group Travel",
@@ -606,38 +617,38 @@ export default function AdminDashboardClient({
                       short_description: "",
                       content: "",
                       status: "published",
-                    },
-                  })
-                }
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-[var(--accent-strong)] text-white text-xs font-semibold cursor-pointer"
-              >
-                <Plus size={14} /> Add Blog
-              </button>
-            </div>
-            <div className="grid gap-3">
-              {blogs.map((b) => (
-                <div key={String(b.id)} className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] flex items-center justify-between gap-4">
-                  <div>
-                    <p className="font-bold text-sm">{String(b.title)}</p>
-                    <p className="text-xs text-[var(--ink-soft)]">/blogs/{String(b.slug)} • {String(b.category)} • {String(b.status)}</p>
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-[var(--accent-strong)] text-white text-xs font-semibold cursor-pointer"
+                >
+                  <Plus size={14} /> Add Blog
+                </button>
+              </div>
+              <div className="grid gap-3">
+                {blogs.map((b) => (
+                  <div key={String(b.id)} className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] flex items-center justify-between gap-4">
+                    <div>
+                      <p className="font-bold text-sm">{String(b.title)}</p>
+                      <p className="text-xs text-[var(--ink-soft)]">/blogs/{String(b.slug)} • {String(b.category)} • {String(b.status)}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingBlog({ ...b })}
+                        className="p-1.5 rounded bg-[var(--bg-alt)] cursor-pointer"
+                        aria-label="Edit blog"
+                      >
+                        <Pencil size={14} />
+                      </button>
+                      <button type="button" onClick={() => deleteItem("/api/admin/blogs", b.id)} className="p-1.5 text-red-600 cursor-pointer">
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setModal({ kind: "blog", data: { ...b } })}
-                      className="p-1.5 rounded bg-[var(--bg-alt)] cursor-pointer"
-                      aria-label="Edit blog"
-                    >
-                      <Pencil size={14} />
-                    </button>
-                    <button type="button" onClick={() => deleteItem("/api/admin/blogs", b.id)} className="p-1.5 text-red-600 cursor-pointer">
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          )
         )}
 
         {/* VEHICLES (CAR / TEMPO / URBANIA) */}
